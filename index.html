@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>EL105 Section 450004 · ตรวจสอบคะแนนและเกรด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --bg:#f6f4ef; --card:#fff;
+    --brand:#8f1d21; --brand-soft:#f8ecec; --ok:#1f7a4d; --warn:#b54708; --bad:#b42318;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Sarabun","Leelawadee UI","Thonburi",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 18px 56px}
+  header{margin-bottom:22px}
+  .tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--brand);background:var(--brand-soft);padding:3px 10px;border-radius:999px}
+  h1{font-size:28px;margin:10px 0 2px;line-height:1.3}
+  .sub{color:var(--muted);margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+  label{font-weight:600;display:block;margin-bottom:8px}
+  .row{display:flex;gap:10px}
+  input{flex:1;font:inherit;font-size:20px;letter-spacing:.08em;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;min-width:0}
+  input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:0 22px;cursor:pointer;background:var(--brand);color:#fff}
+  button:disabled{opacity:.6;cursor:wait}
+  button.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);padding:8px 16px}
+  .hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+  .msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fef3f2;color:var(--bad);font-size:15px;display:none}
+  .hidden{display:none}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .who .name{font-size:21px;font-weight:700}
+  .who .id{color:var(--muted);font-variant-numeric:tabular-nums}
+  .gradebox{text-align:center;min-width:120px;border-radius:12px;padding:10px 16px;background:var(--brand-soft)}
+  .gradebox .g{font-size:46px;font-weight:700;line-height:1.1;color:var(--brand)}
+  .gradebox .t{font-size:14px;color:var(--muted)}
+  .total{margin:18px 0 6px;display:flex;align-items:baseline;gap:8px}
+  .total b{font-size:34px}
+  .meter{height:12px;background:#eef0f3;border-radius:999px;position:relative;overflow:visible;margin-bottom:22px}
+  .meter .fill{height:100%;border-radius:999px;background:var(--brand);width:0;transition:width .7s ease}
+  .meter .tick{position:absolute;top:-3px;width:2px;height:18px;background:#fff;opacity:.9}
+  h2{font-size:17px;margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:15.5px}
+  th{font-size:13.5px;color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right}
+  .bar{height:6px;background:#eef0f3;border-radius:999px;margin-top:4px}
+  .bar span{display:block;height:100%;border-radius:999px;background:#c9898b}
+  tfoot td{font-weight:700;border-bottom:0}
+  .scale tr.me td{background:var(--brand-soft);font-weight:700}
+  .scale tr.me td:first-child{box-shadow:inset 4px 0 0 var(--brand)}
+  .note{font-size:14px;color:var(--muted);margin:12px 0 0}
+  footer{font-size:13px;color:var(--muted);text-align:center;margin-top:26px}
+  @media (max-width:480px){h1{font-size:23px}.gradebox .g{font-size:38px}th,td{font-size:14.5px;padding:8px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">EL105 · Section 450004</span>
+    <h1>ตรวจสอบคะแนนและเกรด</h1>
+    <p class="sub">EL105 English Communication Skills · สถาบันภาษา มหาวิทยาลัยธรรมศาสตร์</p>
+  </header>
+
+  <section class="card" id="searchCard">
+    <form id="f" autocomplete="off">
+      <label for="sid">รหัสนักศึกษา</label>
+      <div class="row">
+        <input id="sid" inputmode="numeric" maxlength="10" placeholder="เช่น 69xxxxxxxx" aria-describedby="hint">
+        <button id="go" type="submit">ดูผล</button>
+      </div>
+      <p class="hint" id="hint">กรอกรหัสนักศึกษา 10 หลักของตัวเอง แล้วกด “ดูผล”</p>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="head">
+        <div class="who">
+          <div class="name" id="rName"></div>
+          <div class="id" id="rId"></div>
+        </div>
+        <div class="gradebox">
+          <div class="g" id="rGrade"></div>
+          <div class="t">เกรด</div>
+        </div>
+      </div>
+      <div class="total"><b id="rTotal"></b><span class="sub">/ 100 คะแนน</span></div>
+      <div class="meter" aria-hidden="true"><div class="fill" id="rFill"></div><div id="ticks"></div></div>
+
+      <h2>คะแนนแยกตามส่วน</h2>
+      <table>
+        <thead><tr><th>ส่วนคะแนน</th><th class="num">ได้</th><th class="num">เต็ม</th></tr></thead>
+        <tbody id="rParts"></tbody>
+        <tfoot><tr><td>รวม</td><td class="num" id="rSum"></td><td class="num">100</td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>เกณฑ์การตัดเกรด</h2>
+      <table class="scale">
+        <thead><tr><th>เกรด</th><th>ช่วงคะแนน</th><th class="num">ค่าระดับ</th></tr></thead>
+        <tbody id="scale"></tbody>
+      </table>
+      <p class="note">แถวที่ไฮไลต์คือช่วงคะแนนของคุณ</p>
+    </div>
+
+    <div style="text-align:center"><button class="ghost" id="again" type="button">ตรวจรหัสอื่น</button></div>
+  </section>
+
+  <footer>หากคะแนนไม่ตรงกับที่คาดไว้ โปรดติดต่ออาจารย์ผู้สอนโดยตรง</footer>
+</div>
+
+<script>
+const DB = {"13b59e4b3c2af4a726dfe8a0af499bd1ff269aa8b18f39662069ab745082850b":"+uTEe5lOnz2Qm56NJfmTth/YZCr88MHmKOs815Z7yT9ywOxMd6rXVAQE4U66oS2Ma6SvW9XjQUHwiZ4ZzaECfB3EPsDmyCcKHlqp7EtSrf3lXgn+Jtw0avXJt0cUoL4bpwuH9F2Zxzl3zy7SSCIm1ElYxw7/AMdA1+ZoOLJk6XkZHy8P/+UayBHttPGzbw==","31db5da8fca1a0f47369bde2da218677203c2d56673a0beb3a1e3c35484965cf":"TbZNCSngQ+bS2axDfaO3hNX1WTrFfgWlRvYek3LtI65bjSfgbGnGvq+pW2PH5yFkkfgNrHqTIzg3M/BKuyHoN+l1GQ5gXPe5cW98MKrYw7HdrXtluSugiRdbonuJyr7H7NtEtlkpO2kwJYUYkf5VJ53M7UHDH8gfvMQy2COFm5y8t+sURhLtcSYxvVMc3l4=","8b644619786aa38fb9415a6e4b6ca85903789873c306ebc8798a24e4424aed48":"oCjXJGY/cBWxG94rnoHo9J8vB/4IjLCKG+sN9sMWbhT0cQ28qDtoP9hjNeAJ6yN+pfGfoGgWlE1qhmYbC9cugns7oRUZq3+f+WMgW5B0NjRAIuIRYInJ54a+W8FS933AS12NM8Bl1pJ7BGP1ykIZ7E1xdoi2RPZcGLWK2hLHrnS6BAoB6iURDG/Ch5uhde4=","8e3ab7640b2fca1d087844c31937d51f8f719ca17be7f478f9b38bcddb6b2d02":"/Z5QndG90zlveox4GivwfGWemBCAomXKrhkbO9z9ICBskNHtsC62uETm7ScrWFPEHP01qGinSNfiIqOd7hyHiiRoVCO6arIJpSIG/ykAzFiwwhDwl5XPe6o6Y3pu3o62faW0knCaB5seg/JWgz416MZNIEHLTDaFZ0lvoKti1D/BR6e3xQME2cfXr+MUDQ==","6318ece3956c9f9478575dadaacb4030b0f5574e48850060e1952c9a77856349":"+gDveIlBFfxLbppy5FovD2sERwnOA7WOjQDGMtNGWQU+ZD0hduY1GMGN/nawKbcrVpiwEzeVaTqv8Nh+VrvDF4OUPrcTdvPbeMU7ptLhNoUfuXqK2zjtEvkrCuRKa4gnP9FrwQ0R5GJPKAyaBzdd0bFPx8ekZAVM3QQzGo5i4wXHPsSgzmSbcNSiEMm57zoogSf5l5NchU7nIA==","ac8ab94542f511c2c1d42cac80b6906f59cfcbe139cfab7b71ab02a964fa156b":"alf2IpbeabSRbDdawR6v5JFH9Bc77AuNMlury7/XL4HkPplDUGUS5v/FLWukTeZgb5WSBTH7DMtv+9sXykQQAJuHkisAuDbE27hjT4TGjtfcLEt6b76EkVx+tKx8oViohzveo8ujfXR90tHRVIwKralEf6Jutd5v0TMqsOJW4346","236dd158f9a81f61c4678e7c5faafb34ec5573ade1da454e96c99e5f2bb30f6f":"VNRbH1Qkiimkcxi59QrfCMOuAaX0H07GLicZbkEBMOZKwCE2raC8C8dDddfoMhkwN5wZe/fNl7ocVLQ/SBwaJZrL+JDF8t6eo9hLYTK8FYjdIOjrbtRV8v/HPDTkj6mbnFTbvvLoHwcbTZqr7zwGckz3285Ewk6Fz7sEzs7dumkHBxBYOE4NPA==","e7cf8c20f9ca75a73d1212b3d5878590985ef0105ef7bed595aa6bf2b79fda8c":"QVTfr7O0nXctb0Kxq6AJXI7Q1URcYmZ927he3wvaOlWgtS3MWRM2CSMxJ/r5IX8AvFwi0RjJ5H+aktyX4NfsYxghuZ8q4r5P7O5AeLCTblQI5zcxE6NVPhkUsdWCKnSr+A+/oXboivhhCzvr3HPNvsishnclRAM26JvEI7H+F2pSOnZ3yKXp","10d15186e1fb71d1a906fc28eaca16d43ad66eedeb1ccae346bd3c7178c24184":"hiegXY0OT/kgiwAzkE8kZqr7zrNNIcmKQnO07RV7c/hZV+77qIusoxeijajjxXIq5KcobJwBjkOJwnZLjii6i9B2U6jwZQQoh+Tp+s1zb6Pa+vVddt2gz2kYMVfUBzXtSIfj0vdNTKXrTDeUD60QRzUilmlToaurStwtaaLgnJwfsws=","49dce17972cac1a930af6a5d831226839eb5672a7e27f336c5a7f30e5e0e558c":"DnNUJR7yu//zUAGSYXPQZDpFhcKp3kuJ0ObH9o1QpUvtXglJwo4eTskHXIum0iRZ0IQ/CavYfRHgSnc2NlbtjdVp0JIuG76mz7yKLyqvS45MOr8l9L8sUQXC7QDI2IYBVZodxZckOrycMN9CXcwFeSkOuWwYgM83R1ltVodWdmSQn5fXaPmaOAfk0Wfix9hSUU9O","151a816b093ba692b75b8c5b5f61619ebc43c7de9c112a6f0b7466458640ad4b":"hptBi/AYtfhsCeoc0ZSdPqZOHYa4dQsKd65FuMK19JCooDWQx7u/yXdn/uI2/miLeV3L9bHZpSMK2fzEveoRwcdPrTokMhMf6MrvKi8PVEKM4zEiKDK7OOJ8plxfUcdDIlRlmPdffZUMGyIW7TAimvcbEQyd+3CzwbwieRIgFc8w/mawecY=","c9b3b02e1b748b2762252648ecd323ea489ed6f4e428b792c9e02c157aaefc27":"DDcVismI7+yKl6VfXaXrDf5mB/fJBwGuaAOTof2ARrpaDf3XhdZSBf7wkfi2aLyVfs9rQ/O3Y6b5KzsecdSYHubQx7ZfI4eRdEkVHOp1BLdPKQ0U3Ij1DCB518rm52NHytJSj2DKLfQpG2p+9n+gEy15N3VcgDlbJh7VO9BwEPOfsx3SLYMdDXuE3A==","3532efc2a257af08a87eeebe8c65ce5ce4366430f4e57bd3e2a34ad115dfe0b4":"h04zVSA1RSSQoKQODX6jh6HOt4SG9KA2XPzjHni30nYHe6NOdLOgDgENIRlb26vGVV4s6JXUHInUiyMsflKLq3jcYXQZuXi3TmkwDyhpc2V3g4Z04lLLGKkhBTJyPKO5BKVx8IKrPmB1KGjgVq/RHIUbzN0YJEaoiB41YIBJYgR4","c9b57b3790f6c4ce8a1446bec70a8a7919c61888467e90255608d181cca6bf7b":"7sKmc18/e8jPxcBgFI3pBDpN1jjTEEH+Tl33sOiWTXSgbB9vJ7nYOgqkHesvI8FNO1HwGz+JGN8xe8F9E3OqfZAI9onAZsUNnHYR5NKW/u6FhwJll97TmDO5Z+iaNQpWknxW5GPVZamdz2n3pQuvgbC/BX4WXygpAs3rL5TBqofNOwynoQFDwk1+NbMCQeQF4PAfpVM=","05b1297f702b4f032703123a2cdb63d6b4c39b7a68d35ba9d889f91e5fc78440":"dVQxr/dMM3EPIQL7ZjP//BOQGk+GWgNVNvIALGGiaCrgqHPanz+8EAahL4p0mm7sgDeifWhoTs3eYZut+ukSMRv4YjKSpDCCMGeKsSYWbBnaLvzlgNFYmNpFHUHIPPFDMKcFw3iJlINjZ8RgcCtYWC/aTJIa9F9hZdTvt4AnW0cFc50qig==","80860cc8596a3a041b46356083ff7204cc0ddf1718efd017da223fc4c31c39da":"kKm5O0Ur8lMjrYmdmHtX7MwLkbp+fc6I1HtkXseywAbJDhMMyK+kVJ35/mblMFaESNFtCKM8y6CgeMGA4BIuU7OMkZNmIOwik4AxEpPZa0OFnNJ2PTbZqWXkKnZ/c349YKFx8/uHSKXv4GWTCIFPsFBtQcoB142eM1KjWHIMlwIgyQmwZP0cykQI5G0Oo8eEsD16Het8PZACBw==","e040b5a3389a878544cd781d66fe4ab8abd5f8eecb53f3d458caa7b6be2bf329":"WlhMAnFrIVDdDwZSXOQO+J8vAnROK8wvQV21/M1+ihj9+14xW7pNN47VMBzzFTSC2bD2eF9fE7KObrn3sb3bXNneGbqUsNG/+ryi3HKVynk925MAXTOGRziu4naL3uxF9f71EtFMiXZVmH4lt4X28w515XpALFtcp5GiAagSo33ObEg=","89fe4c6eeb805aa5bff263d84a6a33077eb2ef409601e474bead35ecf7e021d5":"nHpLOAQfXJfBUjXfdpGYh256kotBLZJoFb4CpCyW/sxelH0PeZU+v9xPfZtpLu/OXWFBtxAuJhYMfIqe80a8afmkcmeR/D/cpIafau3nlajR9XsrQGVbmbQMWrc+1HK4laCDk5op8C7bibkl0jnlFCdw9Iz3bnQ4RvieJ6Y21vBq","15165d1d6ce1c9f50a6792d5c708e43a6fee351c51f7833e331dbaf168a9f528":"zPy2P6AEFfUFws1QdhyUSOWjXrmejA5dFr8WiUWLRnlUm5dyIE3DCFK6Y3IqOXJR6v+uh1Sd7hkcjZsyov8f5zVtVbFtsRxpYCBToAhMlOM6IpvYsORG9PU1ApRrPKmhRU8ueHvj93QFSSemRR5DG4g2RhGzQC604eXQgJp3Du6PL0U=","8523da453bad7ba5f68e60543c00a4423612b82c4080bb72bad7ee2809fc5ca9":"rlVtuKAyT209SGM7hCXEREzK6BK3iMjMfgmR66eXMYSHZxkjyU4lPX6rFuBuV8rwEP98jQpEvaTm/ARTPgAG6J/Ncy8FrPocWSGueCGLgSB+sb9hwuFhgDLRnCY+A29vb4L8RAfsNncdDblNVwWOaiFetXsuJxAohnd1ypYWyswrUlr/MfeVsD08WkdcjjBFsFcuhmhI8WFp","3c5fe9de0404b35b980fcd9eac5902bc1685a03d1672accbacc9831aabb28c49":"hfgWmzklYLrNIJ6iQXNTW7dhYDbit89HjFagcgr67jWb2ogLniwtRxVOs6HbNu092DagHsY0hkErCQHHNG9YKugaYmql9dGCvwB0wWqLWPgyzvptIMnezT+5nTbNo/Z53dEQUS1SDn21Z3+25imvx3I4HOQLHUVt8PBoy3fCG+2m7WtQp6ZeKzOqQb746DYHwr8=","8a6111f9b25f5aa28231ce64bd2de7fec6d6e24a5f1c85a01b8c89b9fb8dbe19":"3sKTN5LKUrKwjNXX91UqTV4oB8QABsLxuEMK46+foxOiCvz6xfOSpQ61WbrBnMQWzWVaSmIS2xlWU9EkCuC0PGo0o7Bj2zgk7XutP6NVIHAVow1JYPd8w8wNQaDXm170SzTARsI3qndd5QPQaYxGNjiw3WO2XgtIfzb6y1ZjudpxwF/2v5QW","a31a5435f0e21d5448602293ee0e23981e54124fe9869189ee4bac29b605df50":"A4SA/KO+PA9cnZUxbPbN+huIGU51QPitTg8Yo1Fj4m4gHuxqFxQ/0vxVIiixyabp3wjSCrxDsl1Ymzcv+P1zSL/UukRWALCk/SPtzhT7hsNnAw5wjjSrJZVI0a1eaLPrNt9CeytCIl1yY3iTuKcx7k0JvaiTZDPBZ/f/C4A=","3a6c620b1a18c3231c780ae7738c5b19c3ec5699f96451d3251917137451888b":"R02+YVz6w2kqyluPRPxlhugrUpLUbyNYPUkBNYvTLhpnUFTWAr7xV+ni9k/i80rx8LRl3Ey7S5gYCPUJXdUtNKxHCUIrixHy73C+JhQyuuPXfl8q9vdPdafMgz/4JqWR30qY+FBJ2rUU93fXD8rsHNQMRux/twf7CB5jmeCD27851B0bH2ZhzpFUtdC+zB67Zf1mRes=","a562be4051375617305c58b60df200cf945551ddce0b15c8d208b65be86f4fb1":"qaWhcC643oWHioTuDHhGqYtjib6ZKFdQRFuOgnQgioc658QJDsNvJ5Hr7kvag3LyYWaIeE7oak4Yfqjve+rpXZ+c50sXnRNdkyGJVgYE47zu3ZheXeSs+QvSbzuiZCczEz8lbjsAqXKvWn4B0eg20OofHcQq/Xwggs0zprxMvt4k","f30aae2293ff947e601d8aa9693958959ce2466448ceb9e618df4c623e7cd373":"rv9uNbh6w/tz36ICQOEYwJEOEy3yY2A3Lu4Hs3LsFfIWJJRib4wbZNbcH6LItPsAsE/jkyxL5mghcmdxEwbytEYLkM8PlJmJlCnLg7KLRLOPvTYpv5I/40g+NV6Ijw2X4kRcGDauKShQeMGrXJPKquob/dTc6GQ93iBmmsZIm4XqcjLi9wAW7c4=","4a2b75b0fa28b714955b3bd6a97ca5928d0fb83634371485aa3648a2e4be4c8b":"qrLANyylMVLtemAtpQnCEsu8/uy6vW4rPm0O7pAIFUUfYhU8rr0kAZfVy3tQgI7qNAvfwJUmkDxmt9/5yMWDXAVUzBgyR2V552bfFbfhmHzQMRQmEOEAhZ5nCeaRTXk5ib2BbyCCNDOvtzCtakrXf+TPrYRSnsidU/jIafNtbPM=","055db1a81056854e5a20d113a342de195dca06e9e237409bd2373c5aa369374a":"laSD5SsSzN21aJORh5jaX/T8sXQPdQojByqBhVK59CgGE21+OUhcDCP/0m2CqtgHF59iJd4EWgbka3CYzd7NSbWos5s3Uzu/tpdTu76lhc12EeKb8cCkvIwlDyom4PsJqEGhB6rfRWtu3VrxFaBfQDh6MQlEvc7G+XWz","561ac82918ef2cc3157628d33475f7402ecfeaa6c8d278fd3da5969b49bbec7c":"pcgwoihQ7D45pUc1k2Ot/zxdNxE7Mjmw6pnMuQRear0FGLn7Yq7ozKzX8WH1TB1QKasj2MZPvl/1g54kZuinAxLd2MZblus6OrA4bGmKvXCkJ5pnBgJ0da/Ia0XWx5JvPzcyaae/UaZj6cGvWk5TFubFgqbk7xsAsxXI73Tz9ldvjfngmdI5COIJ4ySuSRPw3Wmjjmw="};
+const SALT = "EL105-450004-2569";
+const PARTS = [
+  ["Assignment 1", 20], ["Assignment 2", 20], ["Quiz 1", 20],
+  ["Quiz 2", 20], ["RP", 10], ["การเข้าเรียน (Attendance)", 10]
+];
+const SCALE = [
+  ["A", 80, 100, "4.0"], ["B+", 75, 79, "3.5"], ["B", 70, 74, "3.0"],
+  ["C+", 65, 69, "2.5"], ["C", 60, 64, "2.0"], ["D+", 55, 59, "1.5"],
+  ["D", 50, 54, "1.0"], ["F", 0, 49, "0.0"]
+];
+const $ = id => document.getElementById(id);
+const fmt = n => String(n);
+
+// Pure-JS SHA-256 (works in every browser, no secure context needed)
+function utf8(str){
+  const out=[];
+  for (let i=0;i<str.length;i++){
+    let c=str.charCodeAt(i);
+    if (c>=0xD800&&c<=0xDBFF&&i+1<str.length){ c=0x10000+((c-0xD800)<<10)+(str.charCodeAt(++i)-0xDC00); }
+    if (c<0x80) out.push(c);
+    else if (c<0x800) out.push(0xC0|c>>6,0x80|c&63);
+    else if (c<0x10000) out.push(0xE0|c>>12,0x80|c>>6&63,0x80|c&63);
+    else out.push(0xF0|c>>18,0x80|c>>12&63,0x80|c>>6&63,0x80|c&63);
+  }
+  return out;
+}
+function fromUtf8(b){
+  let s="",i=0;
+  while(i<b.length){
+    let c=b[i++];
+    if (c>=0xF0){ c=(c&7)<<18|(b[i++]&63)<<12|(b[i++]&63)<<6|(b[i++]&63); c-=0x10000; s+=String.fromCharCode(0xD800+(c>>10),0xDC00+(c&1023)); continue; }
+    if (c>=0xE0) c=(c&15)<<12|(b[i++]&63)<<6|(b[i++]&63);
+    else if (c>=0xC0) c=(c&31)<<6|(b[i++]&63);
+    s+=String.fromCharCode(c);
+  }
+  return s;
+}
+const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256(str){
+  const m=utf8(str), l=m.length*8;
+  m.push(0x80); while(m.length%64!==56) m.push(0);
+  for(let i=7;i>=0;i--) m.push(i>=4?0:(l>>>(i*8))&255);
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Array(64), r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<m.length;o+=64){
+    for(let i=0;i<16;i++) w[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+    for(let i=16;i<64;i++){ const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    let [a,b,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const t1=(hh+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0;
+      const t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))|0;
+      hh=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    h=[h[0]+a,h[1]+b,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x|0);
+  }
+  const out=[]; h.forEach(x=>out.push(x>>>24&255,x>>>16&255,x>>>8&255,x&255)); return out;
+}
+const hex = b => b.map(x=>x.toString(16).padStart(2,"0")).join("");
+
+function lookup(id){
+  const blob = DB[hex(sha256(SALT + "|" + id))];
+  if (!blob) return null;
+  const raw = atob(blob), pt = [];
+  let block = null;
+  for (let i=0;i<raw.length;i++){
+    if (i%32===0) block = sha256(SALT + "|k|" + id + "|" + Math.floor(i/32));
+    pt.push(raw.charCodeAt(i) ^ block[i%32]);
+  }
+  return JSON.parse(fromUtf8(pt));
+}
+
+function showMsg(t){ const m=$("msg"); m.textContent=t; m.style.display=t?"block":"none"; }
+
+function render(r){
+  $("rName").textContent = r.name;
+  $("rId").textContent = "รหัส " + r.id;
+  $("rGrade").textContent = r.grade;
+  $("rTotal").textContent = r.total;
+  $("rSum").textContent = r.total;
+  $("rParts").innerHTML = PARTS.map(([n,max],i) =>
+    `<tr><td>${n}<div class="bar"><span style="width:${(r.s[i]/max*100).toFixed(1)}%"></span></div></td>
+     <td class="num">${fmt(r.s[i])}</td><td class="num">${max}</td></tr>`).join("");
+  $("scale").innerHTML = SCALE.map(([g,lo,hi,gp]) =>
+    `<tr class="${g===r.grade?"me":""}"><td>${g}${g.includes("+")?" (บวก)":""}</td>
+     <td>${g==="A"?"80 ขึ้นไป":lo+" – "+hi}</td><td class="num">${gp}</td></tr>`).join("");
+  $("ticks").innerHTML = [50,55,60,65,70,75,80].map(v=>`<div class="tick" style="left:${v}%"></div>`).join("");
+  $("rFill").style.width = "0";
+  $("searchCard").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ $("rFill").style.width = Math.min(r.total,100)+"%"; }));
+}
+
+$("sid").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,10); showMsg(""); });
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = $("sid").value.trim();
+  if (!/^\d{10}$/.test(id)) { showMsg("กรุณากรอกรหัสนักศึกษาให้ครบ 10 หลัก"); return; }
+  $("go").disabled = true; $("go").textContent = "กำลังค้นหา…";
+  try {
+    const r = lookup(id);
+    if (r) render(r);
+    else showMsg("ไม่พบรหัสนี้ใน Section 450004 โปรดตรวจสอบรหัสอีกครั้ง");
+  } catch(err) {
+    showMsg("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+  } finally {
+    $("go").disabled = false; $("go").textContent = "ดูผล";
+  }
+});
+
+$("again").addEventListener("click", () => {
+  $("result").classList.add("hidden");
+  $("searchCard").classList.remove("hidden");
+  $("sid").value = ""; $("sid").focus();
+});
+</script>
+</body>
+</html>
